@@ -8,10 +8,10 @@
   </p>
   <div align="center">
       <a href="https://www.python.org/">
-          <img src="https://img.shields.io/badge/python-3.7%2B-blue" alt="Python 3.7+">
+          <img src="https://img.shields.io/badge/python-3.9%2B-blue" alt="Python 3.9+">
       </a>
       <a href="https://nodejs.org/zh-cn/">
-          <img src="https://img.shields.io/badge/nodejs-18%2B-blue" alt="NodeJS 18+">
+          <img src="https://img.shields.io/badge/nodejs-18%2B%20(optional)-lightgrey" alt="NodeJS 18+ (optional)">
       </a>
   </div>
   
@@ -22,14 +22,26 @@
 
 ## ❤️Sponsor
 
-> [想出现在这里？](mailto:992822653@qq.com)
+<div align="center">
 
-<details open>
-<summary>点击折叠</summary>
+<a href="https://api.openai-next.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./author/sponsors/vectrust-dark.png">
+    <img src="./author/sponsors/vectrust.png" alt="Vectrust" height="72">
+  </picture>
+</a>
+
+**Sponsored by [Vectrust](https://api.openai-next.com) @ OpenDev Org & NextRouter Alliance**
+
+<sub>[想出现在这里？](mailto:992822653@qq.com)</sub>
+
+</div>
+
+---
 
 <div align="center">
 
-[![FastAIToken](https://github.com/TheSmallHanCat/flow2api/blob/main/static/sponsors/fastaitoken-banner.png)](https://www.fastaitoken.com/register?aff=48J4VXUABAAV)
+[![FastAIToken](https://raw.githubusercontent.com/TheSmallHanCat/flow2api/main/static/sponsors/fastaitoken-banner.png)](https://www.fastaitoken.com/register?aff=48J4VXUABAAV)
 
 </div>
 
@@ -39,13 +51,9 @@
 
 **主要做 AI 开发接入？可以试试 [FastAIToken](https://www.fastaitoken.com/register?aff=48J4VXUABAAV)，兼容 Codex / Claude Code / Gemini CLI 等主流工具。**
 
-
 ---
 
-
-</details>
-
-**✨ 专业的抖音数据采集与交互解决方案，支持数据爬取、直播间监听、私信收发等功能**
+**✨ 专业的抖音数据采集与交互解决方案，支持数据爬取、直播间监听、私信收发、创作者发布等功能**
 
 大模型时代，自动化是每个开发者都绕不开的课题。
 当你想让 AI Agent 真正落地到抖音——自动处理私信、感知直播间动态、驱动内容互动——第一道墙往往不是模型能力，而是**平台通信能力的缺失**。
@@ -64,6 +72,7 @@
   - 消息通知 / 收藏列表 / 推荐流
 - 🎙️ **直播间实时监听**
   - 弹幕消息 / 礼物（含送礼对象）/ 进场 / 关注 / 点赞 / 房间热度
+  - PK 实时事件 / PK 排行榜 / 直播间贡献榜
   - 直播间发送弹幕消息
   - 直播间点赞
 - 💬 **抖音私信收发**
@@ -74,6 +83,10 @@
   - 点赞视频
   - 发布评论 / 回复评论
   - 收藏 / 移动 / 取消收藏作品
+- 📤 **创作者中心**
+  - 发布图集 / 视频（支持可见范围、是否允许下载等设置）
+- 🔑 **多种登录方式**
+  - Cookie / 扫码登录 / 手机号验证码登录
 - 🚀 **高性能架构**
   - 自动重试机制 / 断线重连
 - 🔒 **安全稳定**
@@ -100,25 +113,57 @@
 
 ## 🛠️ 快速开始
 ### ⛳运行环境
-- Python 3.7+
-- Node.js 18+
+- Python 3.9+
+- Node.js 18+（可选，仅部分直播 / 验证码场景会调用，主流程签名已全部纯 Python 实现）
 
 ### 🎯安装依赖
 ```
 pip install -r requirements.txt
-npm install
 ```
 
 ### 🎨配置文件
-这里以小红书的cookie获取为例
 
-注意.env文件有两个变量，一个是打开www.douyin.com这个域名获取的，另一个是打开live.douyin.com这个域名获取的，第一个用于爬虫，第二个用于直播间监听
+现在推荐只配置 `DY_COOKIES`：主站 `Auth` 会被作品接口、直播 REST/WebSocket 和创作者中心共同复用。
+`DY_LIVE_COOKIES` 仍可作为旧版独立直播浏览器的显式覆盖，但不再是必填项。
 
 配置文件在项目根目录.env文件中，将下图自己的登录cookie放入其中，cookie获取➡️在浏览器f12打开控制台，点击网络，点击fetch，找一个接口点开
 ![image](https://github.com/user-attachments/assets/6a7e4ecb-0432-4581-890a-577e0eae463d)
 
 复制cookie到.env文件中（注意！登录抖音后的cookie才是有效的，不登陆没有用）
 ![image](https://github.com/user-attachments/assets/60291f3f-9b69-423f-8b11-167278d44639)
+
+> ⚠️ 请在 `www.douyin.com` 登录后，从任意 `/aweme/v1/web/` 接口请求中复制**完整** cookie，确认其中包含 `UIFID` 字段。缺少 `UIFID` 时作品详情、搜索等接口会被风控拦截（`Uifid Not Found`）。
+
+> `UIFID` 是推荐流接口响应下发的设备标识，复制完整 Cookie 后会自动带上，用户不需要手工生成或填写。
+
+### 写接口的 dtrait 配置
+
+发布、评论、点赞、收藏等写接口会发送按请求路径重算的 `x-tt-session-dtrait`。项目默认加载随包的 [utils/dtrait_profile.json](utils/dtrait_profile.json)，通常不需要额外配置；显式设置 `DY_DTRAIT_BLOB` 时会优先使用它。
+
+`utils/dtrait_features.py` 是 dtrait 内层 VM 的纯 Python 实现，负责 Murmur3、特征标签、布尔位图和 base64 打包；档案里的渲染哈希是设备一次采样后复用的常量，外层 RSA/AES 则每次按请求路径和时间重新计算。
+
+换设备时可以在 `.env` 中设置 `DY_DTRAIT_PROFILE` 指向自己的设备档案 JSON。抓取时在已登录的 `www.douyin.com` 打开开发者工具，在 Console 先执行下面的 hook，再回到页面触发一次点赞、收藏或评论请求：
+
+```js
+(() => {
+  const aes = window.DTraitUcAesEncrypt;
+  if (!aes?.encryptData) throw new Error('dtrait SDK 尚未初始化，请先刷新并等待页面加载完成');
+  const original = aes.encryptData;
+  aes.encryptData = function (...args) {
+    for (const value of args) {
+      const text = typeof value === 'string' ? value : JSON.stringify(value ?? '');
+      try {
+        const payload = JSON.parse(text);
+        if (payload?.dtrait) console.log('DY_DTRAIT_BLOB=', payload.dtrait);
+      } catch (_) {}
+    }
+    return original.apply(this, args);
+  };
+  console.log('dtrait hook installed; now trigger one write request');
+})();
+```
+
+把 Console 打印的 `DY_DTRAIT_BLOB` 值复制到 `.env`。不要复制完整 Cookie 或 `x-tt-session-dtrait` 外层密文；外层头会由项目按当前路径和时间重新生成。
 
 
 
@@ -128,10 +173,13 @@ npm install
 python main.py
 
 # 直播间监听（弹幕 / 礼物 / 点赞等）
-python dy_live/server.py
+python -m dy_live.server <LIVE_ID>
 
 # 抖音私信实时接收
 python dy_apis/douyin_recv_msg.py
+
+# 创作者中心快速发布图集 / 视频（先修改文件顶部的“用户配置”）
+python quick_publish.py
 ```
 
 ### 🗝️注意事项
@@ -139,6 +187,9 @@ python dy_apis/douyin_recv_msg.py
 - `dy_apis/douyin_api.py` 包含全部 API 接口封装，含直播间点赞、发消息、私信收发等
 - `dy_live/server.py` 包含直播间 WebSocket 监听逻辑
 - `dy_apis/douyin_recv_msg.py` 包含抖音私信 WebSocket 实时接收逻辑
+- `dy_apis/douyin_creator_api.py` 包含创作者中心上传 / 发布作品接口
+- `dy_apis/login_api.py` 包含扫码、手机号验证码登录逻辑
+- `dy_live/pk.py` 包含直播间 PK 事件解析
 
 
 ## 🍥日志
@@ -156,6 +207,12 @@ python dy_apis/douyin_recv_msg.py
 | 23/12/22 | - 修复了直播间监控 |
 | 25/06/07 | - 开放所有之前闭源的代码，包括数据爬取和直播间监听 |
 | 26/04/09 | - 修复直播间礼物信息接收（含送礼对象）；新增直播间点赞、直播间发弹幕；新增抖音私信实时接收（WebSocket）与主动发送功能 |
+| 26/07/26 | - 签名算法全部改为纯 Python 实现，主流程不再依赖 Node.js；私信支持浏览器登录 |
+| 26/08/30 | - 新增创作者中心发布图集 / 视频；新增扫码、手机号验证码登录 |
+| 26/09/13 | - 新增直播间贡献榜接口 |
+| 26/09/19 | - 新增直播间 PK 排行榜接口与 PK 实时事件监听 |
+| 26/09/20 | - 对齐直播间弹幕发送与作品评论发布接口 |
+| 26/09/27 | - 修复视频下载（CDN 需带 Referer，之前会把 403 页面存成 mp4）；单个作品下载失败时跳过，不再中断整批 |
 
 ## 🤝 欢迎贡献 PR
 
@@ -193,10 +250,25 @@ python dy_apis/douyin_recv_msg.py
 
 ## 🍔 交流群
 
-如果你对爬虫和 AI Agent 感兴趣，请加作者主页 wx 通过邀请加入群聊
+如果你对爬虫和 AI Agent 感兴趣，可以加入群聊一起讨论~
 
-ps: 请加群，人满或者过期 issue | wx 提醒
+ps: 请加群，人满或者过期 issue | wx 提醒 | qq提醒
 
-| group-1 | group-2 | group-3 |
-|:--:|:--:|:--:|
-| <img width="280" alt="group1" src="https://cvcat.site/assets/group1.jpg" /> | <img width="280" alt="group2" src="https://cvcat.site/assets/group2.jpg" /> | <img width="280" alt="group3" src="https://cvcat.site/assets/group3.jpg" /> |
+| group-1 | group-2 | group-3 | group-4 (2000人qq群) |
+|:--:|:--:|:--:|:--:|
+| <img width="280" alt="group1" src="https://cvcat.site/assets/group1.jpg" /> | <img width="280" alt="group2" src="https://cvcat.site/assets/group2.jpg" /> | <img width="280" alt="group3" src="https://cvcat.site/assets/group3.jpg" /> | <img width="280" alt="group3" src="https://cvcat.site/assets/group4.jpg" /> |
+
+
+## 发布链二次验证（2026-10-17 逆向）
+
+`create_v2` 可能返回 `x-tt-verify-passport-decision` 要求二次验证（HTTP 200 空 body）：
+
+- **gateway_biz_verify**：`DYLoginApi` 可发起扫码二次验证闭环——
+  `get_qrcode` 参数 `aid=6383`（勿用 2906，回 4031）+ `scene=secondary_verify` +
+  `verify_scene=creator`，用户抖音 App 扫码后 `check_qrconnect` status=confirmed。
+- **gateway_web_authlv_check**：认证等级不足，扫码不够（需短信/人脸/密码）。
+  纯 HTTP 会话发码被 error_code=16 拒——建议用 cookie 导入（同设备已信任会话）。
+
+安全相关对齐基线（2026-10-17）：UA/sec-ch-ua Chrome 155、PASSPORT_SDK 3.4.9 族、
+dtrait 与真实设备逐字节一致、Cookie 头按浏览器 wire 顺序（`DouyinAuth.BROWSER_COOKIE_ORDER`）、
+creator 域 msToken 走 ms_appid=2906 独立通道。
